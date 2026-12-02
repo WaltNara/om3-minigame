@@ -24,6 +24,15 @@ Games is now under **COLOR 1–4 → Picture Mode → Games**; ES sound is under
 `restore/DCOLYMP/E1479999.BIN` to the same card path and repeat the updater.
 Full steps, verification and rollback: [install guide](shutter_sound/INSTALL.md).
 
+## Playback Enhance 2×
+
+Enhance 2× runs trained SESR-M5 on a movable JPEG crop. It uses the OM-3 DML accelerator with Cortex-A53 fallback, shows the native Busy bar, and saves a separate JPEG. The build also includes Games and ES sound.
+
+On the camera-tested development build, a 2560 × 1920 crop produced a 5120 × 3840 JPEG in about 2 min 45 s. The clean 1.0 build passed replay and a subsequent test on the camera.
+
+This repository includes the Enhance source and packaging tools. Building an SD installer uses a locally supplied E147 1.1 stock updater, matching Extras build, exported SESR-M5 graph and weights, and a captured DML request. The Python build and replay pins are in [requirements.txt](sr_crop/requirements.txt). [Install and use](sr_crop/INSTALL_ENHANCE.md)
+
+
 ## Games
 
 Set the creative dial to **COLOR 1–4**, then open **Picture Mode → Games**
