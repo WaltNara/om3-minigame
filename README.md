@@ -1,37 +1,41 @@
 # OM-3 Minigames
 
-Two features for the OM SYSTEM OM-3 (firmware 1.1, E147 build 1100), based on
+Camera mods for the OM SYSTEM OM-3 (firmware 1.1, E147 build 1100), based on
 [Caduceus for OM-3](https://github.com/androidfanman/caduceus-om3) v0.26.2:
 
 - **Games** — five native games with paused live-view display.
 - **ES sound** — selectable electronic-shutter sound on capture.
+- **Enhance 2×** — neural super-resolution for a movable playback JPEG crop.
 
-The combined build `8bf67c77473a` was tested on a real OM-3.
-[Camera test results](docs/STATUS.md)
+The combined Enhance 2× 1.0 updater `e1190bb8ac76` passed replay and a subsequent
+camera test. The owner reported that the features worked and estimated a
+boot-time increase of less than a second. The earlier Games + ES Sound package
+is `8bf67c77473a`. [Enhance install and use](sr_crop/INSTALL_ENHANCE.md) · [Games and ES Sound test record](docs/STATUS.md)
 
-## Quick install (no build needed)
+## Install from a local SD package
 
-1. Download `artifacts/om3-extras-8bf67c77473a.zip`. Use the `-local` variant
-   instead if you want the supplied Ciallo and Man sounds included.
-2. Copy the **contents of `card/`** to the root of an SD card.
-3. With the camera **off**, hold **OK** while powering on until the updater
+Choose `om3-enhance-1.0-e1190bb8ac76.zip` for all three features, or
+`om3-extras-8bf67c77473a.zip` for Games and ES Sound. These installer ZIPs are
+generated locally and use the official E147 updater as a build input.
+
+1. Extract the installer and copy the **contents of `card/`** to the SD root.
+2. With the camera **off**, hold **OK** while powering on until the updater
    starts. Keep the battery and card in place until it finishes.
-4. Power off, delete `DCOLYMP/E1479999.BIN` from the card, keep `OM3MOD/`,
+3. Power off, delete `DCOLYMP/E1479999.BIN` from the card, keep `OM3MOD/`,
    then boot normally.
 
-Games is now under **COLOR 1–4 → Picture Mode → Games**; ES sound is under
-**MENU → Setup → Information Record → ES sound**. To return to stock, copy
-`restore/DCOLYMP/E1479999.BIN` to the same card path and repeat the updater.
-Full steps, verification and rollback: [install guide](shutter_sound/INSTALL.md).
+To return to stock, copy `restore/DCOLYMP/E1479999.BIN` from the installer ZIP to
+the same card path and repeat the updater. [Enhance install and restore](sr_crop/INSTALL_ENHANCE.md) · [Games and ES Sound install and restore](shutter_sound/INSTALL.md)
 
 ## Playback Enhance 2×
 
-Enhance 2× runs trained SESR-M5 on a movable JPEG crop. It uses the OM-3 DML accelerator with Cortex-A53 fallback, shows the native Busy bar, and saves a separate JPEG. The build also includes Games and ES sound.
+Open a landscape JPEG in playback and choose **OK → JPEG Edit → Enhance 2×**.
+Move and resize the rectangle, then confirm. SESR-M5 doubles the crop width and
+height, using DML for its five body layers with an A53 fallback. The native
+Busy bar shows progress and the camera saves a separate JPEG.
 
-On the camera-tested development build, a 2560 × 1920 crop produced a 5120 × 3840 JPEG in about 2 min 45 s. The clean 1.0 build passed replay and a subsequent test on the camera.
-
-This repository includes the Enhance source and packaging tools. Building an SD installer uses a locally supplied E147 1.1 stock updater, matching Extras build, exported SESR-M5 graph and weights, and a captured DML request. The Python build and replay pins are in [requirements.txt](sr_crop/requirements.txt). [Install and use](sr_crop/INSTALL_ENHANCE.md)
-
+On the instrumented predecessor, a 2560 × 1920 crop produced a 5120 × 3840
+JPEG in about 2 min 45 s. That time includes the wait through playback.
 
 ## Games
 
@@ -61,15 +65,20 @@ card. **Silent** is the startup default. [Prepare SD sounds](shutter_sound/SOUND
 
 ## Build and develop
 
-- [Build and test the latest image](docs/DEVELOPMENT.md)
+- [Build and test Games and ES Sound](docs/DEVELOPMENT.md)
+- [Enhance builder](sr_crop/build_m5_dml.py) · [Pinned Python dependencies](sr_crop/requirements.txt)
 - [Touch development guide](docs/TOUCH_DEVELOPMENT_GUIDE.md)
 
-After setting up the external inputs in the development guide:
+For Games and ES Sound, set up the external inputs in the development guide
+and run:
 
 ```powershell
 py -3 shutter_sound/prepare_presets.py --fetch --public-only
 py -3 build/extras.py all
 ```
+
+The Enhance build also uses the Games + ES Sound image, an exported SESR-M5
+graph and weights, and a captured stock DML request.
 
 ## Layout
 
@@ -77,6 +86,7 @@ py -3 build/extras.py all
 build/                 manifest, build/test driver, packager, verifier
 native/                camera assembly, assets, low-level build/setup
 shutter_sound/         native player, SD loader, format converter and audio replay
+sr_crop/               super-resolution development, replay and integration guides
 tests/                native/emulator scripts and source-only checks
 docs/                 installation, development, status, touch guide
    architecture/       integration contracts
